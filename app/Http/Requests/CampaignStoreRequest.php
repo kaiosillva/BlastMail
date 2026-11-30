@@ -26,7 +26,8 @@ class CampaignStoreRequest extends FormRequest
             'track_click' => null,
             'track_open' => null,
             'send_at' => null,
-        ], request()->all());
+            'send_when' => null,
+        ], $this->all());
 
         if (blank($tab)) {
             $rules = [
@@ -44,9 +45,16 @@ class CampaignStoreRequest extends FormRequest
         }
 
         if ($tab == 'schedule') {
-            $rules = [
-                'send_at' => ['required', 'date'],
-            ];
+            if ($map['send_when'] == 'now') {
+                $map['send_at'] = now()->format('Y-m-d');
+            } elseif ($map['send_when'] == 'later') {
+                $rules = [
+                    'send_at' => ['required', 'date', 'after:today'],
+                ];
+            } else {
+                $rules = ['send_when' => ['required']];
+            }
+
         }
 
         $session = session()->get('campaigns::create', $map);
@@ -74,6 +82,7 @@ class CampaignStoreRequest extends FormRequest
     {
         $session = session()->get('campaigns::create');
         unset($session['_token']);
+        unset($session['send_when']);
         $session['track_open'] = $session['track_open'] ?: false;
         $session['track_click'] = $session['track_click'] ?: false;
 
