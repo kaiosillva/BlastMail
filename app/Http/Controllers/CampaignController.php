@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CampaignStoreRequest;
+use App\Jobs\SendEmailCampaign;
 use App\Mail\EmailCampagn;
 use App\Models\Campaign;
 use App\Models\EmailList;
@@ -77,9 +78,9 @@ class CampaignController extends Controller
 
         if ($tab == 'schedule') {
             $campaign = Campaign::create($data);
-            foreach ($campaign->emailList->subscribers as $subscriber) {
-                Mail::to($subscriber->email)->send(new EmailCampagn($campaign));
-            }
+
+            SendEmailCampaign::dispatchAfterResponse($campaign);
+
         }
 
         return response()->redirectTo($toRoute);
